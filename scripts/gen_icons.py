@@ -1,54 +1,37 @@
-from PIL import Image, ImageDraw
-import math
+"""Draws the app icons from the logo's t. Needs Pillow: python3 scripts/gen_icons.py"""
 import os
 
+from PIL import Image, ImageDraw
+
 OUT = os.path.join(os.path.dirname(__file__), "..", "public", "icons")
-os.makedirs(OUT, exist_ok=True)
-
-BG = (59, 79, 224, 255)      # signal
-FG = (247, 245, 240, 255)    # paper
+GROUND = "#ffb41f"
+MARK = "#c22e00"
 
 
-def draw_glyph(draw, cx, cy, r, stroke, color):
-    # Stopwatch body: circle with a crown notch and a hand, drawn simply.
-    draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=color, width=stroke)
-    # crown (small tab on top)
-    crown_w = r * 0.38
-    draw.rounded_rectangle(
-        [cx - crown_w / 2, cy - r - r * 0.32, cx + crown_w / 2, cy - r + r * 0.06],
-        radius=crown_w * 0.3,
-        fill=color,
-    )
-    # hand pointing to ~1 o'clock
-    angle = math.radians(-60)
-    hx = cx + r * 0.55 * math.cos(angle)
-    hy = cy + r * 0.55 * math.sin(angle)
-    draw.line([cx, cy, hx, hy], fill=color, width=stroke)
-    # center dot
-    dotr = stroke * 0.9
-    draw.ellipse([cx - dotr, cy - dotr, cx + dotr, cy + dotr], fill=color)
+def curve(a, b, c, steps=40):
+    return [
+        tuple((1 - t) ** 2 * a[k] + 2 * (1 - t) * t * b[k] + t * t * c[k] for k in (0, 1))
+        for t in (i / steps for i in range(1, steps + 1))
+    ]
 
 
-def make_icon(size, maskable=False, path=None):
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+T = [(20, 10), (28, 10), (28, 20), (37, 20), (37, 27), (28, 27), (28, 34)]
+T += curve((28, 34), (28, 38), (36, 36)) + [(36, 43)]
+T += curve((36, 43), (20, 47), (20, 34)) + [(20, 27), (13, 27), (13, 20), (20, 20)]
+
+
+def icon(size, name, maskable=False):
+    big = size * 4
+    img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-
-    corner = size * (0.5 if not maskable else 0)  # maskable must be full-bleed square
-    if maskable:
-        d.rectangle([0, 0, size, size], fill=BG)
-        safe_r = size * 0.30  # keep glyph inside the ~40% safe zone radius
-        draw_glyph(d, size / 2, size / 2, safe_r, max(2, int(size * 0.045)), FG)
-    else:
-        radius = size * 0.22
-        d.rounded_rectangle([0, 0, size, size], radius=radius, fill=BG)
-        r = size * 0.30
-        draw_glyph(d, size / 2, size / 2 + size * 0.01, r, max(2, int(size * 0.06)), FG)
-
-    img.save(path)
+    # Maskable icons fill the square and keep the t inside the safe middle.
+    d.rounded_rectangle([0, 0, big, big], radius=0 if maskable else big * 13 / 48, fill=GROUND)
+    k = big / 48 * (0.8 if maskable else 1)
+    shift = (big - 48 * k) / 2
+    d.polygon([(x * k + shift, y * k + shift) for x, y in T], fill=MARK)
+    img.resize((size, size), Image.LANCZOS).save(os.path.join(OUT, name))
 
 
-make_icon(192, False, os.path.join(OUT, "icon-192.png"))
-make_icon(512, False, os.path.join(OUT, "icon-512.png"))
-make_icon(512, True, os.path.join(OUT, "icon-maskable-512.png"))
-
-print("icons written to", OUT)
+icon(192, "icon-192.png")
+icon(512, "icon-512.png")
+icon(512, "icon-maskable-512.png", maskable=True)

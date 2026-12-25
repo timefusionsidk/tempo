@@ -33,7 +33,13 @@ export function partsToMs(h: number, m: number, s: number): number {
   return safe(h) * 3_600_000 + safe(m) * 60_000 + safe(s) * 1000
 }
 
-export function msToParts(ms: number): { h: number; m: number; s: number } {
+export interface Parts {
+  h: number
+  m: number
+  s: number
+}
+
+export function msToParts(ms: number): Parts {
   const total = clampMs(ms)
   return {
     h: Math.floor(total / 3_600_000),
@@ -42,7 +48,8 @@ export function msToParts(ms: number): { h: number; m: number; s: number } {
   }
 }
 
-export function formatMinutesLabel(ms: number): string {
-  const mins = Math.round(ms / 60_000)
-  return `${mins} min`
+/** "90000" becomes "1 min 30 sec". Used wherever a duration is read as words. */
+export function formatWords(ms: number): string {
+  const { h, m, s } = msToParts(ms)
+  return [h && `${h} hr`, m && `${m} min`, s && `${s} sec`].filter(Boolean).join(' ') || '0 sec'
 }

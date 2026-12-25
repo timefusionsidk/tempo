@@ -5,6 +5,17 @@ interface Section {
 
 const sections: Section[] = [
   {
+    title: 'What the sand shows',
+    body: (
+      <p>
+        The sand is a picture of the clock, not the clock itself. For a timer, the amount left in the t is the share of
+        time left, measured by area, so a t that is half as full has half the time to go. Longer timers start with more
+        sand, up to a full t at three hours. On the stopwatch, a full t starts out as one minute and doubles each time it
+        would overflow; the line under the digits always says what full means right now.
+      </p>
+    )
+  },
+  {
     title: 'How the countdown stays accurate',
     body: (
       <p>
@@ -21,7 +32,7 @@ const sections: Section[] = [
       <p>
         The stopwatch works the same way in reverse: it remembers the moment you pressed start and adds up elapsed
         time from that timestamp, rather than counting animation frames. Pausing stores the elapsed total; resuming
-        starts a new segment from the current time. Laps record the elapsed total at the moment you tap the flag.
+        starts a new segment from the current time. Laps record the elapsed total at the moment you tap Lap.
       </p>
     )
   },
@@ -40,7 +51,7 @@ const sections: Section[] = [
   {
     title: 'Sound and notification limits, honestly',
     body: (
-      <div className="space-y-2">
+      <div>
         <p>
           Tempo's alert sound plays through the browser tab that's running it. If that tab or the browser itself has
           been fully closed — not just backgrounded — no sound or notification can play; there's no way for a website
@@ -68,18 +79,18 @@ const sections: Section[] = [
 
 export default function HowItWorks() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
-      <h1 className="font-display text-3xl tracking-tight text-ink dark:text-paper">How Tempo works</h1>
-      <p className="mt-2 text-ink-soft dark:text-paper/70">
+    <div className="page">
+      <h1>How Tempo works</h1>
+      <p className="lead">
         The short version: Tempo uses real clock timestamps instead of counting seconds, so it stays accurate even
         when your device or browser doesn't cooperate. Here's the fuller picture.
       </p>
 
-      <div className="mt-10 space-y-9">
+      <div>
         {sections.map((s) => (
           <section key={s.title}>
-            <h2 className="font-display text-xl text-ink dark:text-paper">{s.title}</h2>
-            <div className="mt-2.5 text-[15px] leading-relaxed text-ink-soft dark:text-paper/70">{s.body}</div>
+            <h2>{s.title}</h2>
+            <div>{s.body}</div>
           </section>
         ))}
       </div>

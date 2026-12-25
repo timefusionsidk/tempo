@@ -10,11 +10,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'robots.txt'],
       manifest: {
-        name: 'Tempo — Timer & Stopwatch',
+        name: 'Tempo: Timer & Stopwatch',
         short_name: 'Tempo',
         description: 'A fast, focused timer and stopwatch. Free, private, and works offline.',
-        theme_color: '#F7F5F0',
-        background_color: '#F7F5F0',
+        theme_color: '#ffb41f',
+        background_color: '#ffb41f',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
@@ -29,6 +29,7 @@ export default defineConfig({
         // Precache the app shell only. No personal data ever passes through the
         // service worker — timers, settings, and lap history stay in localStorage
         // on the user's device.
+        globIgnores: ['og.png'],
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: '/index.html',
         runtimeCaching: []
