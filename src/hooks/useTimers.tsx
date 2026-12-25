@@ -6,6 +6,7 @@ import { clampMs } from '../lib/time'
 import { useSettings } from './useSettings'
 import { startAlertLoop, unlockAudio } from '../lib/sound'
 import { notify } from '../lib/notifications'
+import { startTicker } from '../lib/ticker'
 
 const TICK_MS = 250
 
@@ -38,6 +39,7 @@ interface TimersContextValue {
   renameTimer: (id: string, name: string) => void
   savePreset: (label: string, ms: number) => void
   removePreset: (id: string) => void
+  clearAll: () => void
   getRemaining: (timer: TimerItem) => number
 }
 
@@ -51,6 +53,8 @@ export function TimersProvider({ children }: { children: ReactNode }) {
   const alertStopFns = useRef<Map<string, () => void>>(new Map())
   const settingsRef = useRef(settings)
   settingsRef.current = settings
+  const timersRef = useRef(timers)
+  timersRef.current = timers
 
   useEffect(() => {
     writeJSON(STORAGE_KEYS.timers, timers)
@@ -67,28 +71,26 @@ export function TimersProvider({ children }: { children: ReactNode }) {
     notify('Time’s up', timer.name ? `“${timer.name}” has finished.` : 'Your timer has finished.')
   }, [])
 
-  // Single shared interval drives every running timer — no per-timer setInterval drift.
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      const now = Date.now()
-      setTimers((prev) => {
-        let changed = false
-        const next = prev.map((t) => {
-          if (t.status !== 'running' || t.endAt === null) return t
-          const remaining = t.endAt - now
-          if (remaining <= 0) {
-            changed = true
-            fireCompletion(t)
-            return { ...t, status: 'completed' as const, remainingMs: 0, endAt: null }
-          }
-          return t
-        })
-        return changed ? next : prev
-      })
-      setNow(now)
-    }, TICK_MS)
-    return () => window.clearInterval(id)
-  }, [fireCompletion])
+  // One shared ticker drives every running timer, so they cannot drift apart.
+  useEffect(
+    () =>
+      startTicker(TICK_MS, () => {
+        const now = Date.now()
+        const due = new Set(
+          timersRef.current
+            .filter((t) => t.status === 'running' && t.endAt !== null && t.endAt <= now && !alertStopFns.current.has(t.id))
+            .map((t) => t.id)
+        )
+        if (due.size > 0) {
+          timersRef.current.forEach((t) => due.has(t.id) && fireCompletion(t))
+          setTimers((prev) =>
+            prev.map((t) => (due.has(t.id) ? { ...t, status: 'completed' as const, remainingMs: 0, endAt: null } : t))
+          )
+        }
+        setNow(now)
+      }),
+    [fireCompletion]
+  )
 
   const getRemaining = useCallback(
     (timer: TimerItem): number => {
@@ -214,6 +216,13 @@ export function TimersProvider({ children }: { children: ReactNode }) {
     setPresets((prev) => prev.filter((p) => p.id !== id))
   }, [])
 
+  const clearAll = useCallback(() => {
+    alertStopFns.current.forEach((stop) => stop())
+    alertStopFns.current.clear()
+    setTimers([])
+    setPresets([])
+  }, [])
+
   // Stop any lingering alert loops on unmount (route/provider teardown, e.g. HMR).
   useEffect(() => {
     const fns = alertStopFns.current
@@ -236,6 +245,7 @@ export function TimersProvider({ children }: { children: ReactNode }) {
       renameTimer,
       savePreset,
       removePreset,
+      clearAll,
       getRemaining
     }),
     [
@@ -253,6 +263,7 @@ export function TimersProvider({ children }: { children: ReactNode }) {
       renameTimer,
       savePreset,
       removePreset,
+      clearAll,
       getRemaining
     ]
   )

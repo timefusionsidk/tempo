@@ -18,7 +18,8 @@ interface SettingsContextValue {
   setReducedMotion: (value: boolean) => void
   markNotificationsRequested: () => void
   resolvedTheme: 'light' | 'dark'
-  prefersReducedMotionOS: boolean
+  /** On when either the device or Tempo's own setting asks for less motion. */
+  reduceMotion: boolean
   clearData: () => void
 }
 
@@ -62,16 +63,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const resolvedTheme: 'light' | 'dark' =
     settings.theme === 'system' ? (prefersDarkOS ? 'dark' : 'light') : settings.theme
 
-  useEffect(() => {
-    const root = document.documentElement
-    root.classList.toggle('dark', resolvedTheme === 'dark')
-  }, [resolvedTheme])
+  // Set while rendering, not after: the sand reads its colours as soon as it mounts.
+  document.documentElement.classList.toggle('dark', resolvedTheme === 'dark')
 
+  const reduceMotion = settings.reducedMotion || prefersReducedMotionOS
   useEffect(() => {
-    const root = document.documentElement
-    const reduce = settings.reducedMotion || prefersReducedMotionOS
-    root.classList.toggle('reduce-motion', reduce)
-  }, [settings.reducedMotion, prefersReducedMotionOS])
+    document.documentElement.classList.toggle('reduce-motion', reduceMotion)
+  }, [reduceMotion])
 
   const value = useMemo<SettingsContextValue>(
     () => ({
@@ -82,13 +80,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setReducedMotion: (reducedMotion) => setSettings((s) => ({ ...s, reducedMotion })),
       markNotificationsRequested: () => setSettings((s) => ({ ...s, notificationsRequested: true })),
       resolvedTheme,
-      prefersReducedMotionOS,
+      reduceMotion,
       clearData: () => {
         clearAllTempoData()
         setSettings(DEFAULT_SETTINGS)
       }
     }),
-    [settings, resolvedTheme, prefersReducedMotionOS]
+    [settings, resolvedTheme, reduceMotion]
   )
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>

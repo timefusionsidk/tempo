@@ -60,7 +60,7 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
     if (import.meta.env.PROD) return null
     return (
       <div
-        className={`flex min-h-[90px] items-center justify-center rounded-2xl border border-dashed border-line bg-paper-dim text-xs text-ink-faint dark:border-line-dark dark:bg-surface-darkRaised dark:text-paper/40 ${className}`}
+        className={`ad ad-placeholder ${className}`}
         aria-hidden="true"
       >
         Ad placeholder — {placement} (not shown in production until VITE_AD_CLIENT_ID / VITE_AD_SLOT_ID are set)
@@ -71,13 +71,13 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
   if (failed) return null
 
   return (
-    <div className={className}>
-      <span className="mb-1 block text-[11px] uppercase tracking-wide text-ink-faint dark:text-paper/40">Advertisement</span>
+    <div className={`ad ${className}`}>
+      <span>Advertisement</span>
       {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
       {/* @ts-ignore -- <ins> with adsbygoogle attributes isn't in the standard JSX typings */}
       <ins
         ref={ref}
-        className="adsbygoogle block"
+        className="adsbygoogle"
         style={{ display: 'block' }}
         data-ad-client={CLIENT_ID}
         data-ad-slot={SLOT_ID}

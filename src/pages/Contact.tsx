@@ -1,1 +1,11 @@
-export default function Contact() { return <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6"><h1 className="font-display text-3xl tracking-tight text-ink dark:text-paper">Contact Tempo</h1><p className="mt-4 leading-relaxed text-ink-soft dark:text-paper/70">For feedback, accessibility concerns, or support, email us.</p><a href="mailto:timefusions.idk@gmail.com" className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-signal px-4 text-sm font-medium text-white">timefusions.idk@gmail.com</a></div> }
+export default function Contact() {
+  return (
+    <div className="page">
+      <h1>Say hello</h1>
+      <p className="lead">Feedback, something that is hard to use, or a timer that did not ring: tell us and we will look at it.</p>
+      <a href="mailto:timefusions.idk@gmail.com" className="button primary">
+        timefusions.idk@gmail.com
+      </a>
+    </div>
+  )
+}

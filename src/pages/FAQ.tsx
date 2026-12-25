@@ -13,7 +13,7 @@ const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'Can I run more than one timer at a time?',
-    a: 'Yes. Create as many named timers as you like from the Timer page — each has its own controls, progress ring, and alert.'
+    a: 'Yes. Start as many as you like. Each one stands on the shelf under the big t with its own name, sand, and alert.'
   },
   {
     q: "Why didn't I hear the alert sound?",
@@ -21,7 +21,7 @@ const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'What data does Tempo collect?',
-    a: 'None of your timer or stopwatch activity is sent to a server — see the Privacy Policy for the full picture, including what an ad provider may collect if ads are enabled.'
+    a: 'None of your timers, laps or settings leave your browser. Tempo does count page visits with Google Analytics. The Privacy page has the full picture, including what an ad provider may collect if ads are enabled.'
   },
   {
     q: 'Does Tempo work offline?',
@@ -35,18 +35,18 @@ const faqs: { q: string; a: string }[] = [
 
 export default function FAQ() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
-      <h1 className="font-display text-3xl tracking-tight text-ink dark:text-paper">Frequently asked questions</h1>
-      <div className="mt-8 divide-y divide-line dark:divide-line-dark">
+    <div className="page">
+      <h1>Good questions</h1>
+      <div>
         {faqs.map((item) => (
-          <details key={item.q} className="group py-4">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium text-ink dark:text-paper">
+          <details key={item.q}>
+            <summary>
               {item.q}
-              <span className="shrink-0 text-ink-faint transition-transform group-open:rotate-45 dark:text-paper/40" aria-hidden="true">
+              <span aria-hidden="true">
                 +
               </span>
             </summary>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-ink-soft dark:text-paper/70">{item.a}</p>
+            <p>{item.a}</p>
           </details>
         ))}
       </div>

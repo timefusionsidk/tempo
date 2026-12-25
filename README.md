@@ -6,7 +6,7 @@ tracking of your sessions — everything runs and stays in your browser.
 ## Stack
 
 - React 18 + TypeScript + Vite
-- Tailwind CSS
+- Plain CSS in `src/index.css`, one set of colours per theme
 - React Router
 - `vite-plugin-pwa` (offline support, installable app, service worker)
 - Lucide icons
@@ -42,11 +42,11 @@ npm run preview    # serves the production build locally
 
 ```
 src/
-  components/     UI building blocks (Layout, TimerCard, StopwatchView, AdSlot, ...)
+  components/     UI building blocks (Layout, SandCanvas, DurationInput, AdSlot, ...)
   hooks/           React context + hooks: settings, timers engine, stopwatch engine
   lib/             Pure helpers: time formatting, storage, synthesized sounds,
                    notifications, CSV export, ids, presets
-  pages/           One file per route (Home, TimerPage, StopwatchPage, FAQ, ...)
+  pages/           One file per route (Home is the timer, StopwatchPage, FAQ, ...)
   types.ts         Shared TypeScript types
 public/
   icons/           App icons (192, 512, maskable 512) — regenerate with
@@ -54,10 +54,22 @@ public/
   favicon.svg, robots.txt, sitemap.xml
 ```
 
+## The sand
+
+The page is built around the Timefusionsidk "t" used as a sand timer.
+
+- `src/lib/vessel.ts` is the geometry: how high a given amount of sand stands
+  in the t at any angle, and how a duration maps to an amount of sand.
+- `src/lib/sand.ts` draws the t, the falling grains and the heap on one canvas.
+  It only reads the clock. No timing depends on it.
+- Pause lays the t on its side, restart flips it, and the stopwatch fills it
+  with one colour per lap.
+- With reduced motion the levels still show the time, but nothing flies.
+
 ## How timing accuracy works
 
 Timers store the **wall-clock timestamp** they should end at (`Date.now() +
-duration`), not a countdown of ticks. A single shared interval recomputes
+duration`), not a countdown of ticks. A single shared ticker recomputes
 `remaining = endAt - Date.now()` for every running timer, so pausing the
 tab, letting the device sleep, or refreshing the page never causes drift —
 only how quickly Tempo can notice and alert you once a timer has actually
